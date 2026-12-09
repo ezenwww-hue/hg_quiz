@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="행정구제법(국가배상·손실보상) 변호사시험 기출 OX 퀴즈">
+<meta name="description" content="행정구제법(국가배상·손실보상·행정강제) 변호사시험 기출 OX 퀴즈">
 <meta name="theme-color" content="#f6f4ef">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2324324f'/><text x='32' y='44' font-size='30' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'>OX</text></svg>">
 <title>적게 공부하고 많이 맞자 · 행정구제법 OX</title>
@@ -151,11 +151,7 @@
       </div>
 
       <div class="sec">단원</div>
-      <div class="seg3" id="optCh">
-        <div class="card opt on" data-v="all"><b>전체</b><small id="cntAll"></small></div>
-        <div class="card opt" data-v="국가배상"><b>국가배상</b><small id="cnt국가배상"></small></div>
-        <div class="card opt" data-v="손실보상"><b>손실보상</b><small id="cnt손실보상"></small></div>
-      </div>
+      <div class="seg2" id="optCh"></div>
 
       <div class="sec">순서</div>
       <div class="seg2" id="optOrder">
@@ -232,6 +228,11 @@ let cursor=store.get('ox_cursor',{}); // 단원별 '순서대로+10문제씩' �
 const opt={ch:'all',order:'seq',scope:'ten'};
 function bindSeg(id,key){document.querySelectorAll('#'+id+' .opt').forEach(el=>el.onclick=()=>{
   document.querySelectorAll('#'+id+' .opt').forEach(x=>x.classList.remove('on'));el.classList.add('on');opt[key]=el.dataset.v;refreshHome()})}
+const CHAPTERS=[...new Set(DATA.map(d=>d.ch))];
+const optChEl=document.getElementById('optCh');
+optChEl.innerHTML=[['all','전체',DATA.length],...CHAPTERS.map(c=>[c,c,DATA.filter(d=>d.ch===c).length])]
+  .map(([v,label,n],k)=>`<div class="card opt${k?'':' on'}" data-v="${v}"><b>${label}</b><small>${n}선지</small></div>`).join('');
+if((CHAPTERS.length+1)%2)optChEl.lastElementChild.style.gridColumn='span 2';
 bindSeg('optCh','ch');bindSeg('optOrder','order');bindSeg('optScope','scope');
 const pool=()=>opt.ch==='all'?DATA:DATA.filter(d=>d.ch===opt.ch);
 const isWrong=d=>rec[d.id]&&rec[d.id].last===false;
@@ -240,8 +241,6 @@ function refreshHome(){
   const ids=Object.keys(rec),n=ids.reduce((s,k)=>s+rec[k].n,0),c=ids.reduce((s,k)=>s+rec[k].c,0);
   stDone.textContent=ids.length;stRate.textContent=n?Math.round(c/n*100)+'%':'-';
   stWrong.textContent=DATA.filter(isWrong).length;
-  cntAll.textContent=DATA.length+'선지';
-  ['국가배상','손실보상'].forEach(ch=>document.getElementById('cnt'+ch).textContent=DATA.filter(d=>d.ch===ch).length+'선지');
   const p=pool(),cur=cursor[opt.ch]||0;
   tenHint.textContent=opt.order==='seq'?`${Math.min(cur,p.length)+1}번부터 이어서`:'무작위 10문제';
   allHint.textContent=p.length+'문제';
